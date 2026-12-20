@@ -4,157 +4,981 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gửi các con 12A yêu thương - Cô Ngô Thị Minh Hiền</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-desk-1: #efe4d0;
+      --bg-desk-2: #d8c3a5;
+      --paper-light: #fcf4e2;
+      --paper-mid: #f5e6c8;
+      --paper-edge: #dfc59b;
+      --ink-main: #3b2b1e;
+      --ink-heading: #7b3523;
+      --ink-soft: #6e553e;
+      --accent-gold: #c89446;
+      --wax-1: #a9322c;
+      --wax-2: #721c18;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       margin: 0;
-      padding: 20px 14px 48px;
-      background-color: #f4efe6;
-      color: #2c2623;
-      font-family: "Times New Roman", "Noto Serif", Times, serif;
-      line-height: 1.85;
-      font-size: 17px;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 250, 238, 0.7), transparent 55%),
+        radial-gradient(circle at 80% 80%, rgba(181, 142, 95, 0.35), transparent 55%),
+        linear-gradient(145deg, var(--bg-desk-1), var(--bg-desk-2));
+      color: var(--ink-main);
+      font-family: "Lora", "Times New Roman", "Noto Serif", serif;
+      line-height: 1.88;
+      font-size: 16.5px;
+      overflow-x: hidden;
+      position: relative;
     }
-    .letter {
-      max-width: 720px;
-      margin: 0 auto;
-      background: #fffdf9;
-      padding: 36px 26px 44px;
-      border-radius: 12px;
-      border: 1px solid #e6dccb;
-      box-shadow: 0 8px 28px rgba(60, 45, 30, 0.08);
+
+    /* ===== LỚP SAO & STICKER TRANG TRÍ NỀN ===== */
+    .decor-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
     }
-    header {
+
+    .twinkle-star {
+      position: absolute;
+      opacity: 0.35;
+      animation: twinkle var(--dur, 4s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes twinkle {
+      0%, 100% { transform: scale(0.75) rotate(0deg); opacity: 0.25; }
+      50% { transform: scale(1.2) rotate(18deg); opacity: 0.85; }
+    }
+
+    .floating-sticker {
+      position: absolute;
+      opacity: 0.65;
+      filter: drop-shadow(0 4px 6px rgba(70, 45, 20, 0.14));
+      animation: floatGentle var(--float-dur, 7s) ease-in-out infinite;
+      animation-delay: var(--float-delay, 0s);
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px) rotate(var(--rot, 0deg)); }
+      50% { transform: translateY(-10px) rotate(calc(var(--rot, 0deg) + 5deg)); }
+    }
+
+    /* ===== MÀN HÌNH PHONG BÌ CHƯA MỞ ===== */
+    #envelope-screen {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px 40px;
       text-align: center;
-      border-bottom: 1px solid #e6dccb;
-      padding-bottom: 20px;
-      margin-bottom: 26px;
+      transition: opacity 0.65s ease, transform 0.65s ease;
     }
+
+    #envelope-screen.fade-out {
+      opacity: 0;
+      transform: scale(0.95) translateY(-16px);
+      pointer-events: none;
+    }
+
+    #envelope-screen.hidden {
+      display: none;
+    }
+
+    .intro-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(252, 244, 226, 0.85);
+      border: 1px solid rgba(173, 128, 72, 0.45);
+      color: var(--ink-soft);
+      font-size: 0.88em;
+      letter-spacing: 0.6px;
+      margin-bottom: 14px;
+      box-shadow: 0 3px 10px rgba(80, 52, 22, 0.08);
+    }
+
+    .intro-title {
+      margin: 0 0 6px;
+      font-family: "Playfair Display", "Times New Roman", serif;
+      font-size: clamp(1.5rem, 4.5vw, 2.2rem);
+      color: var(--ink-heading);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .intro-sub {
+      margin: 0 0 34px;
+      font-style: italic;
+      color: var(--ink-soft);
+      font-size: 0.98rem;
+    }
+
+    /* Phong bì 3D */
+    .envelope-stage {
+      perspective: 1100px;
+      cursor: pointer;
+      margin-bottom: 32px;
+      position: relative;
+    }
+
+    .envelope-wrap {
+      position: relative;
+      width: min(350px, 86vw);
+      aspect-ratio: 3 / 2;
+      transition: transform 0.35s ease;
+    }
+
+    .envelope-stage:hover .envelope-wrap {
+      transform: translateY(-5px);
+    }
+
+    .envelope-shadow {
+      position: absolute;
+      inset: 14px 8px -10px;
+      background: rgba(74, 48, 22, 0.24);
+      filter: blur(16px);
+      border-radius: 14px;
+      z-index: 0;
+    }
+
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      background: linear-gradient(160deg, #dcc29c, #c9a77a);
+      border: 1px solid #b58f60;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    /* Tờ thư lấp ló bên trong */
+    .letter-peek {
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      top: 10%;
+      bottom: 8%;
+      background: linear-gradient(180deg, #fdf6e6, #f4e4c4);
+      border: 1px solid #d5ba8e;
+      border-radius: 6px;
+      z-index: 2;
+      padding: 16px 14px;
+      box-shadow: 0 2px 10px rgba(70, 44, 18, 0.16);
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .peek-heading {
+      font-family: "Playfair Display", "Times New Roman", serif;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink-heading);
+      margin-bottom: 8px;
+    }
+
+    .peek-line {
+      height: 5px;
+      border-radius: 3px;
+      background: rgba(122, 88, 55, 0.24);
+      margin: 4px 0;
+      width: 82%;
+    }
+
+    .peek-line.short { width: 58%; }
+
+    /* Mặt trước phong bì (trái, phải, dưới) */
+    .env-pocket {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .env-left {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #ebd6b6, #ddc198);
+      clip-path: polygon(0 0, 52% 52%, 0 100%);
+    }
+
+    .env-right {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(225deg, #e5cda7, #d7b88d);
+      clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+    }
+
+    .env-bottom {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #efddc0, #e1c69d);
+      clip-path: polygon(0 100%, 50% 45%, 100% 100%);
+      border-bottom: 1px solid #b89466;
+    }
+
+    .env-stamp {
+      position: absolute;
+      right: 14px;
+      bottom: 12px;
+      z-index: 4;
+      padding: 4px 8px;
+      border: 1.5px dashed rgba(123, 53, 35, 0.55);
+      border-radius: 4px;
+      background: rgba(252, 244, 226, 0.72);
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--ink-heading);
+      letter-spacing: 0.6px;
+      transform: rotate(-5deg);
+      pointer-events: none;
+    }
+
+    /* Nắp phong bì */
+    .env-flap {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      transform-origin: top center;
+      transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), z-index 0s linear 0.28s;
+      pointer-events: none;
+    }
+
+    .env-flap-shape {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #ecd8b8, #d8ba8f);
+      clip-path: polygon(0 0, 100% 0, 50% 58%);
+      filter: drop-shadow(0 3px 4px rgba(85, 52, 22, 0.22));
+    }
+
+    /* Dấu sáp 12A */
+    .wax-seal {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #cf4c45, var(--wax-1) 52%, var(--wax-2) 100%);
+      box-shadow:
+        0 5px 12px rgba(72, 18, 14, 0.42),
+        inset 0 2px 3px rgba(255, 200, 190, 0.35),
+        inset 0 -3px 5px rgba(55, 10, 8, 0.5);
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fbe6cf;
+      font-family: "Playfair Display", "Times New Roman", serif;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 1px;
+      transition: transform 0.45s ease, opacity 0.45s ease;
+    }
+
+    .wax-seal::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(251, 230, 207, 0.45);
+    }
+
+    /* Trạng thái đang mở */
+    .envelope-wrap.is-opening .wax-seal {
+      transform: translate(-50%, -50%) scale(1.25);
+      opacity: 0;
+    }
+
+    .envelope-wrap.is-opening .env-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope-wrap.is-opening .letter-peek {
+      transform: translateY(-62%);
+    }
+
+    /* Nút bấm mở thư */
+    .open-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 30px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #98412c, #732c1c);
+      color: #fff8ee;
+      font-family: "Lora", "Times New Roman", serif;
+      font-size: 1.02rem;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow:
+        0 8px 20px rgba(115, 44, 28, 0.32),
+        inset 0 1px 0 rgba(255, 230, 200, 0.35);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+    }
+
+    .open-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 12px 24px rgba(115, 44, 28, 0.38);
+      filter: brightness(1.06);
+    }
+
+    .open-btn:active {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    .tap-hint {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: var(--ink-soft);
+      opacity: 0.85;
+    }
+
+    /* ===== MÀN HÌNH LÁ THƯ GIẤY CŨ ===== */
+    #letter-screen {
+      position: relative;
+      z-index: 2;
+      display: none;
+      padding: 36px 14px 64px;
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #letter-screen.visible {
+      display: block;
+    }
+
+    #letter-screen.show-anim {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .letter-shell {
+      max-width: 760px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    /* Hai miếng băng keo giấy dán góc */
+    .washi-tape {
+      position: absolute;
+      width: 96px;
+      height: 26px;
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(218, 178, 122, 0.58),
+        rgba(218, 178, 122, 0.58) 8px,
+        rgba(235, 204, 158, 0.62) 8px,
+        rgba(235, 204, 158, 0.62) 16px
+      );
+      border-left: 1px dashed rgba(150, 108, 60, 0.35);
+      border-right: 1px dashed rgba(150, 108, 60, 0.35);
+      box-shadow: 0 2px 5px rgba(70, 44, 18, 0.12);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .washi-left {
+      top: -10px;
+      left: -14px;
+      transform: rotate(-18deg);
+    }
+
+    .washi-right {
+      top: -10px;
+      right: -14px;
+      transform: rotate(17deg);
+    }
+
+    /* Tờ giấy cũ */
+    .vintage-paper {
+      position: relative;
+      background-color: var(--paper-light);
+      background-image:
+        radial-gradient(ellipse at top left, rgba(255, 251, 240, 0.85), transparent 55%),
+        radial-gradient(ellipse at bottom right, rgba(186, 140, 82, 0.24), transparent 60%),
+        radial-gradient(circle at 12% 85%, rgba(173, 124, 68, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(173, 124, 68, 0.13), transparent 34%),
+        linear-gradient(180deg, var(--paper-light) 0%, var(--paper-mid) 52%, #efe0be 100%);
+      padding: 40px 24px 48px;
+      border-radius: 6px;
+      border: 1px solid #cfb082;
+      box-shadow:
+        inset 0 0 55px rgba(145, 98, 46, 0.22),
+        inset 0 0 12px rgba(125, 82, 36, 0.16),
+        0 18px 42px rgba(66, 42, 18, 0.2),
+        0 2px 6px rgba(66, 42, 18, 0.12);
+      overflow: hidden;
+    }
+
+    /* Họa tiết vân giấy mịn bằng SVG nội tuyến */
+    .vintage-paper::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.22;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
+    }
+
+    /* Khung viền cổ điển bên trong giấy */
+    .vintage-paper::after {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(154, 111, 62, 0.34);
+      border-radius: 3px;
+      pointer-events: none;
+    }
+
+    .paper-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Con dấu tròn góc phải tờ thư */
+    .postmark {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      border: 2px double rgba(138, 63, 44, 0.38);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: rgba(138, 63, 44, 0.5);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      line-height: 1.25;
+      transform: rotate(12deg);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .postmark span {
+      font-size: 0.92rem;
+      font-family: "Playfair Display", "Times New Roman", serif;
+    }
+
+    header.letter-header {
+      text-align: center;
+      padding: 8px 10px 22px;
+      margin-bottom: 26px;
+      border-bottom: 1px solid rgba(154, 111, 62, 0.35);
+      position: relative;
+    }
+
+    .header-stars {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--accent-gold);
+      margin-bottom: 10px;
+    }
+
     h1 {
-      margin: 0 0 8px;
-      font-size: 1.55em;
-      color: #7c3f2c;
-      line-height: 1.35;
+      margin: 0 0 10px;
+      font-family: "Playfair Display", "Times New Roman", serif;
+      font-size: clamp(1.38rem, 4vw, 1.85rem);
+      color: var(--ink-heading);
+      line-height: 1.38;
       letter-spacing: 0.3px;
     }
+
     .author {
       margin: 0;
       font-style: italic;
-      color: #6b5b4f;
-      font-size: 1.02em;
+      color: var(--ink-soft);
+      font-size: 1.03rem;
+      text-align: center;
     }
-    p {
+
+    .paper-content p {
       margin: 0 0 16px;
       text-align: justify;
     }
+
     .section-call {
-      font-weight: bold;
-      color: #7c3f2c;
-      margin-top: 24px;
+      font-family: "Playfair Display", "Times New Roman", serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--ink-heading);
+      margin-top: 28px !important;
     }
+
     blockquote {
-      margin: 20px 0;
-      padding: 14px 20px;
-      background: #faf4ea;
-      border-left: 4px solid #b57358;
+      margin: 22px 0;
+      padding: 16px 20px;
+      background: rgba(196, 152, 92, 0.14);
+      border-left: 4px solid #a86442;
+      border-right: 1px solid rgba(168, 100, 66, 0.2);
+      border-radius: 0 6px 6px 0;
       font-style: italic;
-      color: #5c3424;
+      color: #632f1e;
       text-align: center;
+      font-size: 1.04rem;
     }
+
+    .divider-ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 28px 0 22px;
+      color: var(--accent-gold);
+      opacity: 0.85;
+    }
+
+    .divider-ornament::before,
+    .divider-ornament::after {
+      content: "";
+      height: 1px;
+      width: 68px;
+      background: linear-gradient(90deg, transparent, rgba(168, 114, 58, 0.55), transparent);
+    }
+
+    .signature-wrap {
+      margin-top: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      position: relative;
+    }
+
     .signature {
-      margin-top: 30px;
       text-align: right;
+      font-family: "Playfair Display", "Times New Roman", serif;
       font-style: italic;
-      color: #7c3f2c;
-      font-weight: bold;
+      color: var(--ink-heading);
+      font-weight: 700;
+      font-size: 1.12rem;
+      line-height: 1.65;
     }
-    @media (min-width: 600px) {
-      .letter { padding: 48px 52px 54px; }
+
+    .paper-sticker-bottom {
+      position: absolute;
+      left: 4px;
+      bottom: -4px;
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    .letter-actions {
+      display: flex;
+      justify-content: center;
+      margin-top: 26px;
+    }
+
+    .close-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(138, 86, 46, 0.45);
+      background: rgba(252, 244, 226, 0.88);
+      color: var(--ink-heading);
+      font-family: "Lora", "Times New Roman", serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(72, 44, 18, 0.1);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .close-btn:hover {
+      background: #fff9ec;
+      transform: translateY(-2px);
+    }
+
+    /* Hạt sao bay lên khi bấm mở */
+    .spark-burst {
+      position: fixed;
+      pointer-events: none;
+      z-index: 20;
+      animation: burstFly 1.1s ease-out forwards;
+    }
+
+    @keyframes burstFly {
+      0% { transform: translate(0, 0) scale(0.4) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1.15) rotate(140deg); opacity: 0; }
+    }
+
+    @media (min-width: 640px) {
+      body { font-size: 17.5px; }
+      .vintage-paper { padding: 54px 56px 58px; }
+      .postmark { top: 24px; right: 26px; width: 84px; height: 84px; }
+      .washi-left { left: -18px; width: 112px; }
+      .washi-right { right: -18px; width: 112px; }
+    }
+
+    @media (max-width: 480px) {
+      .postmark { width: 58px; height: 58px; font-size: 0.52rem; top: 12px; right: 12px; opacity: 0.65; }
+      .postmark span { font-size: 0.78rem; }
+      .floating-sticker { opacity: 0.42; transform: scale(0.8); }
     }
   </style>
 </head>
 <body>
-  <article class="letter">
-    <header>
-      <h1>GỬI CÁC CON 12A YÊU THƯƠNG CỦA CÔ!</h1>
-      <p class="author">Cô giáo chủ nhiệm: Ngô Thị Minh Hiền</p>
-    </header>
+  <!-- LỚP NGÔI SAO & STICKER TRANG TRÍ -->
+  <div class="decor-layer" id="decor-layer" aria-hidden="true">
+    <!-- Sticker 1: Mũ tốt nghiệp (góc trên trái) -->
+    <svg class="floating-sticker" style="top: 6%; left: 4%; width: 56px; --rot: -14deg; --float-dur: 7.5s;" viewBox="0 0 64 64" fill="none">
+      <path d="M32 14L6 26L32 38L58 26L32 14Z" fill="#7b3523" stroke="#fcf4e2" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M16 31V44C16 48 23 52 32 52C41 52 48 48 48 44V31" fill="#9a4b35" stroke="#fcf4e2" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M54 28V42" stroke="#d99d43" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="54" cy="44" r="3.5" fill="#d99d43"/>
+    </svg>
 
-    <p>Mới ngày nào cô còn háo hức, hồi hộp đón chờ từng gương mặt mới, vậy mà giờ đây cô đã ngồi viết những dòng lưu bút để gửi đến các con trước khi chúng ta nói lời chia tay. Cô vẫn nhớ buổi đầu tiên gặp các con, những gương mặt còn chút bỡ ngỡ, những ánh mắt vừa lạ vừa quen… Vậy mà ba năm thanh xuân dưới mái trường đã trôi qua nhanh như một cơn gió. Chỉ còn vài tháng nữa thôi, các con sẽ khép lại hành trình 12 năm đèn sách để mở ra một cánh cửa mới, một chân trời mới với biết bao ước mơ và hy vọng.</p>
+    <!-- Sticker 2: Máy bay giấy (góc trên phải) -->
+    <svg class="floating-sticker" style="top: 9%; right: 5%; width: 54px; --rot: 12deg; --float-dur: 6.8s; --float-delay: 0.6s;" viewBox="0 0 64 64" fill="none">
+      <path d="M8 30L56 12L42 52L29 37L8 30Z" fill="#fcf4e2" stroke="#8c5830" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M56 12L29 37L31 49L38 41" stroke="#8c5830" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
 
-    <p>Khi ngồi viết những dòng này, biết bao kỷ niệm lại ùa về trong cô. Cô nhớ cảm giác lần đầu tiên gặp các con, dù đã chủ nhiệm nhiều khóa học sinh và có hơn 20 năm đứng trên bục giảng, cô vẫn thấy hồi hộp như lần đầu tiên được làm giáo viên chủ nhiệm. Bởi mỗi khóa học sinh đến với cô đều là một hành trình mới, mang theo những câu chuyện, những niềm vui và những tình cảm rất riêng.</p>
+    <!-- Sticker 3: Chùm sao vàng (giữa trái) -->
+    <svg class="floating-sticker" style="top: 46%; left: 2.5%; width: 46px; --rot: -8deg; --float-dur: 8.2s; --float-delay: 1.2s;" viewBox="0 0 64 64" fill="none">
+      <path d="M26 8L30.5 21.5L44 26L30.5 30.5L26 44L21.5 30.5L8 26L21.5 21.5L26 8Z" fill="#d79c42" stroke="#fcf4e2" stroke-width="2"/>
+      <path d="M48 36L50.5 43.5L58 46L50.5 48.5L48 56L45.5 48.5L38 46L45.5 43.5L48 36Z" fill="#e5b96b"/>
+    </svg>
 
-    <p>Cô nhớ những lần các con bí mật tổ chức sinh nhật, dành cho cô thật nhiều bất ngờ và hạnh phúc. Cô nhớ những dịp Boys’ Day, 8/3, 20/10 được các con chuẩn bị thật chu đáo và ấm áp. Có lẽ chính từ những điều giản dị ấy mà các con ngày càng hiểu nhau, yêu thương và gắn bó với nhau hơn.</p>
+    <!-- Sticker 4: Nhành hoa ép (giữa phải) -->
+    <svg class="floating-sticker" style="top: 52%; right: 3%; width: 52px; --rot: 16deg; --float-dur: 7.8s; --float-delay: 0.4s;" viewBox="0 0 64 64" fill="none">
+      <path d="M18 54C24 40 34 26 46 14" stroke="#7d6340" stroke-width="2.2" stroke-linecap="round"/>
+      <ellipse cx="26" cy="36" rx="8" ry="4" transform="rotate(-35 26 36)" fill="#a5a06b" stroke="#6f6a3f" stroke-width="1.4"/>
+      <ellipse cx="38" cy="34" rx="8" ry="4" transform="rotate(25 38 34)" fill="#a5a06b" stroke="#6f6a3f" stroke-width="1.4"/>
+      <circle cx="46" cy="14" r="5" fill="#d97b66"/>
+      <circle cx="41" cy="18" r="4" fill="#e69b86"/>
+      <circle cx="49" cy="19" r="4" fill="#e69b86"/>
+      <circle cx="46" cy="16" r="2.2" fill="#f7d57c"/>
+    </svg>
 
-    <p>Rồi những kỷ niệm của các chuyến trại đông, trại hè, những củ khoai, bắp ngô được nướng bên đống lửa nhỏ; những trận bóng hồi hộp đến nghẹt thở, có những niềm vui vỡ òa nhưng cũng có không ít tiếc nuối… Từ những buổi sinh hoạt ngoại khóa dưới cờ, những buổi họp phụ huynh đến những bài tập dự án, cô được nhìn thấy các con ngày một tự tin, bản lĩnh và trưởng thành hơn. Cô tin rằng những kỹ năng, những trải nghiệm và những bài học mà các con tích lũy được trong những năm tháng ấy sẽ là hành trang quý giá giúp các con vững bước trên đường đời.</p>
+    <!-- Sticker 5: Trái tim tem thư (góc dưới trái) -->
+    <svg class="floating-sticker" style="bottom: 8%; left: 5%; width: 46px; --rot: -10deg; --float-dur: 6.5s; --float-delay: 1s;" viewBox="0 0 64 64" fill="none">
+      <rect x="8" y="10" width="48" height="44" rx="6" fill="#fcf4e2" stroke="#b68757" stroke-width="2" stroke-dasharray="4 3"/>
+      <path d="M32 45C32 45 18 36.2 18 27.5C18 23.2 21.4 20 25.4 20C28.1 20 30.5 21.5 32 23.8C33.5 21.5 35.9 20 38.6 20C42.6 20 46 23.2 46 27.5C46 36.2 32 45 32 45Z" fill="#c65347"/>
+    </svg>
 
-    <p>Mười chín gương mặt thân thương, mười chín cá tính riêng biệt, mỗi con đều để lại trong cô những ấn tượng và tình cảm thật đặc biệt. Sau này, chắc cô sẽ nhớ các con nhiều lắm!</p>
+    <!-- Sticker 6: Bút mực & ngôi sao (góc dưới phải) -->
+    <svg class="floating-sticker" style="bottom: 9%; right: 5%; width: 52px; --rot: 10deg; --float-dur: 7.4s; --float-delay: 0.8s;" viewBox="0 0 64 64" fill="none">
+      <path d="M46 10L54 18L24 48L12 52L16 40L46 10Z" fill="#8b5a34" stroke="#fcf4e2" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M39 17L47 25" stroke="#e3b668" stroke-width="2.5"/>
+      <path d="M12 52L19 45" stroke="#3b2b1e" stroke-width="2"/>
+      <path d="M18 14L20 19L25 21L20 23L18 28L16 23L11 21L16 19L18 14Z" fill="#d79c42"/>
+    </svg>
+  </div>
 
-    <p>Cô sẽ nhớ năm cô con gái hiền lành, ngoan ngoãn và đáng yêu của lớp mình: Ngân Hà, Anh Thư, Quỳnh Chi, Mai Chi, Phương Linh. Đi đâu cô cũng tự hào khoe rằng lớp 12A của cô có năm cô con gái vừa ngoan, vừa dễ thương, vừa đáng mến. Thật may mắn và tự hào khi cô có được 5 cô gái xinh đẹp và đáng yêu đến vậy.</p>
+  <!-- MÀN HÌNH 1: PHONG BÌ CHƯA MỞ -->
+  <section id="envelope-screen" aria-label="Phong bì lưu bút lớp 12A">
+    <div class="intro-badge">✦ Lưu bút thanh xuân • 12A ✦</div>
+    <h2 class="intro-title">Bạn có một lá thư chưa mở</h2>
+    <p class="intro-sub">Gửi các con 12A yêu thương — từ cô Ngô Thị Minh Hiền</p>
 
-    <p>Cô sẽ nhớ Quang Hưng – cậu lớp trưởng trách nhiệm, điềm đạm và khéo léo. Con có những kỹ năng mềm rất tốt, đặc biệt là khả năng dẫn chương trình vô cùng chuyên nghiệp. Cô tin rằng sự tự tin, tinh thần trách nhiệm và khả năng kết nối mọi người sẽ giúp con tiến xa trên con đường phía trước.</p>
+    <div class="envelope-stage" id="envelope-trigger" role="button" tabindex="0" aria-label="Bấm để mở phong bì">
+      <div class="envelope-wrap" id="envelope-wrap">
+        <div class="envelope-shadow"></div>
+        <div class="envelope-back"></div>
 
-    <p>Lê Huy – chàng trai thông minh với khả năng sáng tạo và làm video rất ấn tượng. Mỗi lần xem những video sự kiện do con thực hiện, cô cứ ngỡ đó là sản phẩm của bộ phận truyền thông nhà trường. Hãy tiếp tục nuôi dưỡng và phát huy thế mạnh của mình, con nhé!</p>
+        <div class="letter-peek">
+          <div class="peek-heading">GỬI CÁC CON 12A YÊU THƯƠNG!</div>
+          <div class="peek-line"></div>
+          <div class="peek-line"></div>
+          <div class="peek-line short"></div>
+        </div>
 
-    <p>Ngọc Anh – chàng trai có làn da trắng như trứng gà bóc, rất đẹp trai, tình cảm và dễ mến. Cô mong con sẽ luôn giữ được sự ấm áp và nét đáng yêu ấy trong suốt hành trình trưởng thành của mình.</p>
+        <div class="env-pocket">
+          <div class="env-left"></div>
+          <div class="env-right"></div>
+          <div class="env-bottom"></div>
+        </div>
 
-    <p>Minh Điển – chàng trai thông minh, học giỏi Hóa và tiếng Anh, có chút bí ẩn và đặc biệt thích thưởng trà như một ông cụ non. Chính những nét tính cách rất riêng ấy khiến con trở nên thật đặc biệt trong mắt cô.</p>
+        <div class="env-stamp">NBK • 12A</div>
 
-    <p>Khắc Thành – chàng trai vô cùng uy tín và trách nhiệm. Cô rất trân trọng phẩm chất ấy ở con. Hãy luôn giữ gìn sự đáng tin cậy của mình, bởi đó là một trong những phẩm chất quý giá giúp con nhận được sự yêu mến và tin tưởng của mọi người.</p>
+        <div class="env-flap">
+          <div class="env-flap-shape"></div>
+        </div>
 
-    <p>Trần Dũng – chàng trai mà dường như mỗi ngày lại có thêm một điều mới để khám phá, rất thông minh nhưng cũng vô cùng nghịch ngợm. Cô nhìn thấy ở con một bản lĩnh không hề nhỏ, một sự quyết tâm theo đuổi đến cùng những điều mình muốn làm. Hãy đặt sự quyết tâm ấy vào những mục tiêu tốt đẹp để biến nó thành sức mạnh giúp con chạm tới thành công nhé!</p>
-
-    <p>Bùi Dũng – chàng trai có duyên ngầm và rất ga lăng với các bạn nữ. Cô thực sự vui khi chứng kiến sự tiến bộ vượt bậc của con trong năm lớp 12. Hãy tiếp tục kiên trì, nỗ lực và tin tưởng vào bản thân để từng bước biến những ước mơ của mình thành hiện thực, con nhé!</p>
-
-    <p>Đăng Duy – chàng trai thông minh, luôn thích tìm tòi và khám phá những điều mới mẻ. Cô rất vui và tự hào khi nhìn thấy sự tiến bộ vượt bậc của con trong năm học cuối cấp. Hãy giữ vững tinh thần ấy và cố gắng hết mình, cô tin con còn có thể làm được nhiều điều hơn thế nữa.</p>
-
-    <p>Thanh Phong – chàng trai vui vẻ và lạc quan nhất lớp. Cô hay mắng yêu con, có lẽ vì cô biết con hiểu tình cảm của cô và sẽ chẳng giận cô đâu, đúng không? Hãy luôn giữ nụ cười và nguồn năng lượng tích cực ấy con nhé.</p>
-
-    <p>An Thiêm – chàng trai hiền lành, tình cảm và dễ mến, luôn được bạn bè và thầy cô yêu quý. Cô mong con sẽ mãi giữ được sự chân thành và ấm áp ấy, dù mai này cuộc sống có nhiều đổi thay.</p>
-
-    <p>Minh Nhật – chàng trai ngày càng điềm đạm, chín chắn, sống tình cảm và lễ phép. Nhìn thấy sự trưởng thành của con qua từng ngày, cô thực sự cảm thấy vui và tự hào.</p>
-
-    <p>Nguyễn Gia Huy – chàng trai hiền lành, dễ mến, sống tình cảm và chan hòa với mọi người. Hãy luôn giữ gìn sự tử tế và trái tim ấm áp của mình, con nhé!</p>
-
-    <p>Ngô Mạnh – chàng trai ngày càng trưởng thành, ga lăng và lịch thiệp. Cô rất vui khi được chứng kiến những thay đổi tốt đẹp của con trong những năm tháng dưới mái trường NBK.</p>
-
-    <p>Tùng Lâm – chàng trai đẹp trai, hiền lành và đặc biệt có ngày sinh trùng với ngày sinh của cô. Cô sẽ nhớ mãi những lần cô phát đề Hóa là con lại tìm cách trốn cô, nhưng có bao giờ trốn được đâu, con nhỉ? Sau này, khi nhớ về những năm tháng học trò, chắc hẳn cô trò mình sẽ lại mỉm cười vì những kỷ niệm ấy.</p>
-
-    <p>Các chàng trai của lớp mình tuy có đôi chút nghịch ngợm nhưng lại rất ga lăng, tình cảm và biết quan tâm đến các bạn gái. Cô nghĩ năm cô con gái của lớp mình thật may mắn khi có những người bạn trai đáng yêu như thế. Và cô cũng thật may mắn khi có cả mười chín đứa con với mười chín màu sắc riêng, cùng nhau tạo nên một tập thể 12A thật đặc biệt trong cô.</p>
-
-    <p class="section-call">Các con yêu thương!</p>
-
-    <p>Chỉ còn vài tháng nữa thôi, các con sẽ bước vào kỳ thi tốt nghiệp THPT và chính thức khép lại hành trình 12 năm đèn sách. Cô hy vọng vào thời điểm này năm sau, các con đã trở thành những tân sinh viên đầy tự tin, đang từng bước thực hiện ước mơ của mình.</p>
-
-    <p>Cô biết đây là một trong những giai đoạn học tập vất vả nhất của các con. Những ngày đi học từ sáng đến chiều, rồi lại vội vàng đến lớp học thêm, tối muộn trở về nhà vẫn tiếp tục ôn luyện cho những kỳ thi… Có những bữa ăn vội, những giấc ngủ cũng vội, có cả những lúc mệt mỏi và áp lực mà không biết chia sẻ cùng ai.</p>
-
-    <p>Thương các con lắm chứ!</p>
-
-    <p>Nhưng các con hãy nhớ rằng:</p>
-
-    <blockquote>
-      “Lửa thử vàng,<br />
-      Gian nan thử sức.”
-    </blockquote>
-
-    <p>Cô tin rằng khi vượt qua những khó khăn và thử thách hôm nay, các con sẽ trở nên mạnh mẽ, bản lĩnh và trưởng thành hơn. Mỗi ngày nỗ lực, mỗi lần vượt qua sự mệt mỏi, mỗi lần chiến thắng sự trì hoãn của bản thân đều là một bước tiến đưa các con đến gần hơn với ước mơ của mình.</p>
-
-    <p>Các con đang ở tuổi 17, tuổi 18 – những năm tháng thanh xuân đẹp đẽ nhất của cuộc đời. Hãy dám sống, dám ước mơ, dám khát vọng và dám nỗ lực hết mình vì những điều các con mong muốn. Hãy học tập bằng tất cả sự quyết tâm và nhiệt huyết của tuổi trẻ, để một ngày nào đó khi ngoảnh nhìn lại, các con có thể mỉm cười tự hào vì mình đã không sống hoài, sống phí những năm tháng đẹp nhất ấy.</p>
-
-    <p>Cô mong mười chín đứa con của cô sẽ luôn vững vàng trước những khó khăn, bản lĩnh trước những thử thách và kiên định với con đường mình đã lựa chọn. Cô chúc các con đạt được những ước mơ của mình, nhưng hơn cả sự thành công, cô mong các con sẽ trở thành những người sống có trách nhiệm, có lòng nhân ái, biết yêu thương và biết trân trọng những điều tốt đẹp trong cuộc sống.</p>
-
-    <p>Hãy yêu cuộc sống, yêu bản thân, yêu thương gia đình, bạn bè và những người xung quanh. Hãy sống chân thành, tử tế và thật hạnh phúc, các con yêu nhé!</p>
-
-    <p>Mai này, khi mỗi người đã có một con đường riêng, có thể chúng ta sẽ không còn được gặp nhau thường xuyên, không còn những buổi học, những giờ sinh hoạt hay những lần cô nhắc nhở các con nữa. Nhưng cô hy vọng rằng, ở một góc nhỏ nào đó trong trái tim mình, các con vẫn luôn dành một chỗ cho tập thể 12A và cho cô giáo chủ nhiệm của các con.</p>
-
-    <p>Thanh xuân của các con chỉ có một lần, và cô thật sự hạnh phúc vì đã được hiện diện trong một phần thanh xuân đẹp đẽ ấy.</p>
-
-    <p>Hãy cứ tự tin bước về phía trước, các con nhé! Dù mai này các con là ai, ở nơi đâu, cô vẫn luôn dõi theo, tin tưởng và mong những điều tốt đẹp nhất sẽ đến với các con.</p>
-
-    <div class="signature">
-      Cô Hiền của các con<br />
-      Yêu thương các con rất nhiều!
+        <div class="wax-seal">12A</div>
+      </div>
     </div>
-  </article>
+
+    <button class="open-btn" id="open-letter-btn" type="button">
+      <span>✉</span>
+      <span>Mở lá thư</span>
+    </button>
+    <p class="tap-hint">Chạm vào phong bì hoặc bấm nút trên để mở thư</p>
+  </section>
+
+  <!-- MÀN HÌNH 2: NỘI DUNG LÁ THƯ TRÊN GIẤY CŨ -->
+  <main id="letter-screen">
+    <div class="letter-shell">
+      <div class="washi-tape washi-left" aria-hidden="true"></div>
+      <div class="washi-tape washi-right" aria-hidden="true"></div>
+
+      <article class="vintage-paper">
+        <div class="postmark" aria-hidden="true">
+          KỶ NIỆM
+          <span>12A</span>
+          NBK
+        </div>
+
+        <div class="paper-content">
+          <header class="letter-header">
+            <div class="header-stars" aria-hidden="true">
+              <span>✦</span>
+              <span>★</span>
+              <span>✦</span>
+            </div>
+            <h1>GỬI CÁC CON 12A YÊU THƯƠNG CỦA CÔ!</h1>
+            <p class="author">Cô giáo chủ nhiệm: Ngô Thị Minh Hiền</p>
+          </header>
+
+          <p>Mới ngày nào cô còn háo hức, hồi hộp đón chờ từng gương mặt mới, vậy mà giờ đây cô đã ngồi viết những dòng lưu bút để gửi đến các con trước khi chúng ta nói lời chia tay. Cô vẫn nhớ buổi đầu tiên gặp các con, những gương mặt còn chút bỡ ngỡ, những ánh mắt vừa lạ vừa quen… Vậy mà ba năm thanh xuân dưới mái trường đã trôi qua nhanh như một cơn gió. Chỉ còn vài tháng nữa thôi, các con sẽ khép lại hành trình 12 năm đèn sách để mở ra một cánh cửa mới, một chân trời mới với biết bao ước mơ và hy vọng.</p>
+
+          <p>Khi ngồi viết những dòng này, biết bao kỷ niệm lại ùa về trong cô. Cô nhớ cảm giác lần đầu tiên gặp các con, dù đã chủ nhiệm nhiều khóa học sinh và có hơn 20 năm đứng trên bục giảng, cô vẫn thấy hồi hộp như lần đầu tiên được làm giáo viên chủ nhiệm. Bởi mỗi khóa học sinh đến với cô đều là một hành trình mới, mang theo những câu chuyện, những niềm vui và những tình cảm rất riêng.</p>
+
+          <p>Cô nhớ những lần các con bí mật tổ chức sinh nhật, dành cho cô thật nhiều bất ngờ và hạnh phúc. Cô nhớ những dịp Boys’ Day, 8/3, 20/10 được các con chuẩn bị thật chu đáo và ấm áp. Có lẽ chính từ những điều giản dị ấy mà các con ngày càng hiểu nhau, yêu thương và gắn bó với nhau hơn.</p>
+
+          <p>Rồi những kỷ niệm của các chuyến trại đông, trại hè, những củ khoai, bắp ngô được nướng bên đống lửa nhỏ; những trận bóng hồi hộp đến nghẹt thở, có những niềm vui vỡ òa nhưng cũng có không ít tiếc nuối… Từ những buổi sinh hoạt ngoại khóa dưới cờ, những buổi họp phụ huynh đến những bài tập dự án, cô được nhìn thấy các con ngày một tự tin, bản lĩnh và trưởng thành hơn. Cô tin rằng những kỹ năng, những trải nghiệm và những bài học mà các con tích lũy được trong những năm tháng ấy sẽ là hành trang quý giá giúp các con vững bước trên đường đời.</p>
+
+          <p>Mười chín gương mặt thân thương, mười chín cá tính riêng biệt, mỗi con đều để lại trong cô những ấn tượng và tình cảm thật đặc biệt. Sau này, chắc cô sẽ nhớ các con nhiều lắm!</p>
+
+          <p>Cô sẽ nhớ năm cô con gái hiền lành, ngoan ngoãn và đáng yêu của lớp mình: Ngân Hà, Anh Thư, Quỳnh Chi, Mai Chi, Phương Linh. Đi đâu cô cũng tự hào khoe rằng lớp 12A của cô có năm cô con gái vừa ngoan, vừa dễ thương, vừa đáng mến. Thật may mắn và tự hào khi cô có được 5 cô gái xinh đẹp và đáng yêu đến vậy.</p>
+
+          <p>Cô sẽ nhớ Quang Hưng – cậu lớp trưởng trách nhiệm, điềm đạm và khéo léo. Con có những kỹ năng mềm rất tốt, đặc biệt là khả năng dẫn chương trình vô cùng chuyên nghiệp. Cô tin rằng sự tự tin, tinh thần trách nhiệm và khả năng kết nối mọi người sẽ giúp con tiến xa trên con đường phía trước.</p>
+
+          <p>Lê Huy – chàng trai thông minh với khả năng sáng tạo và làm video rất ấn tượng. Mỗi lần xem những video sự kiện do con thực hiện, cô cứ ngỡ đó là sản phẩm của bộ phận truyền thông nhà trường. Hãy tiếp tục nuôi dưỡng và phát huy thế mạnh của mình, con nhé!</p>
+
+          <p>Ngọc Anh – chàng trai có làn da trắng như trứng gà bóc, rất đẹp trai, tình cảm và dễ mến. Cô mong con sẽ luôn giữ được sự ấm áp và nét đáng yêu ấy trong suốt hành trình trưởng thành của mình.</p>
+
+          <p>Minh Điển – chàng trai thông minh, học giỏi Hóa và tiếng Anh, có chút bí ẩn và đặc biệt thích thưởng trà như một ông cụ non. Chính những nét tính cách rất riêng ấy khiến con trở nên thật đặc biệt trong mắt cô.</p>
+
+          <p>Khắc Thành – chàng trai vô cùng uy tín và trách nhiệm. Cô rất trân trọng phẩm chất ấy ở con. Hãy luôn giữ gìn sự đáng tin cậy của mình, bởi đó là một trong những phẩm chất quý giá giúp con nhận được sự yêu mến và tin tưởng của mọi người.</p>
+
+          <p>Trần Dũng – chàng trai mà dường như mỗi ngày lại có thêm một điều mới để khám phá, rất thông minh nhưng cũng vô cùng nghịch ngợm. Cô nhìn thấy ở con một bản lĩnh không hề nhỏ, một sự quyết tâm theo đuổi đến cùng những điều mình muốn làm. Hãy đặt sự quyết tâm ấy vào những mục tiêu tốt đẹp để biến nó thành sức mạnh giúp con chạm tới thành công nhé!</p>
+
+          <p>Bùi Dũng – chàng trai có duyên ngầm và rất ga lăng với các bạn nữ. Cô thực sự vui khi chứng kiến sự tiến bộ vượt bậc của con trong năm lớp 12. Hãy tiếp tục kiên trì, nỗ lực và tin tưởng vào bản thân để từng bước biến những ước mơ của mình thành hiện thực, con nhé!</p>
+
+          <p>Đăng Duy – chàng trai thông minh, luôn thích tìm tòi và khám phá những điều mới mẻ. Cô rất vui và tự hào khi nhìn thấy sự tiến bộ vượt bậc của con trong năm học cuối cấp. Hãy giữ vững tinh thần ấy và cố gắng hết mình, cô tin con còn có thể làm được nhiều điều hơn thế nữa.</p>
+
+          <p>Thanh Phong – chàng trai vui vẻ và lạc quan nhất lớp. Cô hay mắng yêu con, có lẽ vì cô biết con hiểu tình cảm của cô và sẽ chẳng giận cô đâu, đúng không? Hãy luôn giữ nụ cười và nguồn năng lượng tích cực ấy con nhé.</p>
+
+          <p>An Thiêm – chàng trai hiền lành, tình cảm và dễ mến, luôn được bạn bè và thầy cô yêu quý. Cô mong con sẽ mãi giữ được sự chân thành và ấm áp ấy, dù mai này cuộc sống có nhiều đổi thay.</p>
+
+          <p>Minh Nhật – chàng trai ngày càng điềm đạm, chín chắn, sống tình cảm và lễ phép. Nhìn thấy sự trưởng thành của con qua từng ngày, cô thực sự cảm thấy vui và tự hào.</p>
+
+          <p>Nguyễn Gia Huy – chàng trai hiền lành, dễ mến, sống tình cảm và chan hòa với mọi người. Hãy luôn giữ gìn sự tử tế và trái tim ấm áp của mình, con nhé!</p>
+
+          <p>Ngô Mạnh – chàng trai ngày càng trưởng thành, ga lăng và lịch thiệp. Cô rất vui khi được chứng kiến những thay đổi tốt đẹp của con trong những năm tháng dưới mái trường NBK.</p>
+
+          <p>Tùng Lâm – chàng trai đẹp trai, hiền lành và đặc biệt có ngày sinh trùng với ngày sinh của cô. Cô sẽ nhớ mãi những lần cô phát đề Hóa là con lại tìm cách trốn cô, nhưng có bao giờ trốn được đâu, con nhỉ? Sau này, khi nhớ về những năm tháng học trò, chắc hẳn cô trò mình sẽ lại mỉm cười vì những kỷ niệm ấy.</p>
+
+          <p>Các chàng trai của lớp mình tuy có đôi chút nghịch ngợm nhưng lại rất ga lăng, tình cảm và biết quan tâm đến các bạn gái. Cô nghĩ năm cô con gái của lớp mình thật may mắn khi có những người bạn trai đáng yêu như thế. Và cô cũng thật may mắn khi có cả mười chín đứa con với mười chín màu sắc riêng, cùng nhau tạo nên một tập thể 12A thật đặc biệt trong cô.</p>
+
+          <p class="section-call">Các con yêu thương!</p>
+
+          <p>Chỉ còn vài tháng nữa thôi, các con sẽ bước vào kỳ thi tốt nghiệp THPT và chính thức khép lại hành trình 12 năm đèn sách. Cô hy vọng vào thời điểm này năm sau, các con đã trở thành những tân sinh viên đầy tự tin, đang từng bước thực hiện ước mơ của mình.</p>
+
+          <p>Cô biết đây là một trong những giai đoạn học tập vất vả nhất của các con. Những ngày đi học từ sáng đến chiều, rồi lại vội vàng đến lớp học thêm, tối muộn trở về nhà vẫn tiếp tục ôn luyện cho những kỳ thi… Có những bữa ăn vội, những giấc ngủ cũng vội, có cả những lúc mệt mỏi và áp lực mà không biết chia sẻ cùng ai.</p>
+
+          <p>Thương các con lắm chứ!</p>
+
+          <p>Nhưng các con hãy nhớ rằng:</p>
+
+          <blockquote>
+            “Lửa thử vàng,<br />
+            Gian nan thử sức.”
+          </blockquote>
+
+          <p>Cô tin rằng khi vượt qua những khó khăn và thử thách hôm nay, các con sẽ trở nên mạnh mẽ, bản lĩnh và trưởng thành hơn. Mỗi ngày nỗ lực, mỗi lần vượt qua sự mệt mỏi, mỗi lần chiến thắng sự trì hoãn của bản thân đều là một bước tiến đưa các con đến gần hơn với ước mơ của mình.</p>
+
+          <p>Các con đang ở tuổi 17, tuổi 18 – những năm tháng thanh xuân đẹp đẽ nhất của cuộc đời. Hãy dám sống, dám ước mơ, dám khát vọng và dám nỗ lực hết mình vì những điều các con mong muốn. Hãy học tập bằng tất cả sự quyết tâm và nhiệt huyết của tuổi trẻ, để một ngày nào đó khi ngoảnh nhìn lại, các con có thể mỉm cười tự hào vì mình đã không sống hoài, sống phí những năm tháng đẹp nhất ấy.</p>
+
+          <p>Cô mong mười chín đứa con của cô sẽ luôn vững vàng trước những khó khăn, bản lĩnh trước những thử thách và kiên định với con đường mình đã lựa chọn. Cô chúc các con đạt được những ước mơ của mình, nhưng hơn cả sự thành công, cô mong các con sẽ trở thành những người sống có trách nhiệm, có lòng nhân ái, biết yêu thương và biết trân trọng những điều tốt đẹp trong cuộc sống.</p>
+
+          <p>Hãy yêu cuộc sống, yêu bản thân, yêu thương gia đình, bạn bè và những người xung quanh. Hãy sống chân thành, tử tế và thật hạnh phúc, các con yêu nhé!</p>
+
+          <p>Mai này, khi mỗi người đã có một con đường riêng, có thể chúng ta sẽ không còn được gặp nhau thường xuyên, không còn những buổi học, những giờ sinh hoạt hay những lần cô nhắc nhở các con nữa. Nhưng cô hy vọng rằng, ở một góc nhỏ nào đó trong trái tim mình, các con vẫn luôn dành một chỗ cho tập thể 12A và cho cô giáo chủ nhiệm của các con.</p>
+
+          <p>Thanh xuân của các con chỉ có một lần, và cô thật sự hạnh phúc vì đã được hiện diện trong một phần thanh xuân đẹp đẽ ấy.</p>
+
+          <p>Hãy cứ tự tin bước về phía trước, các con nhé! Dù mai này các con là ai, ở nơi đâu, cô vẫn luôn dõi theo, tin tưởng và mong những điều tốt đẹp nhất sẽ đến với các con.</p>
+
+          <div class="divider-ornament" aria-hidden="true">✦ ★ ✦</div>
+
+          <div class="signature-wrap">
+            <!-- Sticker hoa nhỏ góc cuối thư -->
+            <svg class="paper-sticker-bottom" width="66" height="48" viewBox="0 0 80 60" fill="none" aria-hidden="true">
+              <path d="M12 48C26 42 44 30 62 16" stroke="#8a6c44" stroke-width="2" stroke-linecap="round"/>
+              <ellipse cx="32" cy="36" rx="9" ry="4" transform="rotate(-24 32 36)" fill="#a8a16b"/>
+              <ellipse cx="46" cy="35" rx="8" ry="3.8" transform="rotate(20 46 35)" fill="#a8a16b"/>
+              <circle cx="62" cy="16" r="5" fill="#c96f5b"/>
+              <circle cx="57" cy="20" r="3.8" fill="#df937f"/>
+              <circle cx="65" cy="21" r="3.8" fill="#df937f"/>
+              <circle cx="62" cy="18" r="2.1" fill="#f5d57a"/>
+            </svg>
+
+            <div class="signature">
+              Cô Hiền của các con<br />
+              Yêu thương các con rất nhiều!
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="letter-actions">
+        <button class="close-btn" id="close-letter-btn" type="button">
+          <span>↩</span>
+          <span>Gấp lại phong bì</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const decorLayer = document.getElementById("decor-layer");
+      const envelopeScreen = document.getElementById("envelope-screen");
+      const letterScreen = document.getElementById("letter-screen");
+      const envelopeWrap = document.getElementById("envelope-wrap");
+      const envelopeTrigger = document.getElementById("envelope-trigger");
+      const openBtn = document.getElementById("open-letter-btn");
+      const closeBtn = document.getElementById("close-letter-btn");
+
+      let isAnimating = false;
+
+      // Tạo các ngôi sao lấp lánh rải đều trên màn hình
+      const starPositions = [
+        [8, 18, 16, 3.6, 0.2], [19, 8, 12, 4.4, 1.1], [32, 12, 10, 5.0, 0.5],
+        [72, 10, 15, 3.8, 0.8], [86, 22, 18, 4.6, 1.4], [92, 38, 12, 3.9, 0.3],
+        [6, 35, 13, 4.8, 1.7], [11, 64, 15, 4.1, 0.9], [4, 78, 11, 5.2, 2.0],
+        [24, 88, 14, 4.3, 0.6], [78, 86, 16, 3.7, 1.5], [91, 68, 13, 4.5, 0.4],
+        [84, 48, 11, 5.1, 1.2], [16, 48, 10, 4.7, 1.9], [52, 6, 13, 4.2, 0.7],
+        [48, 93, 12, 4.9, 1.3], [64, 90, 10, 3.9, 0.1], [38, 86, 11, 4.6, 1.6]
+      ];
+
+      starPositions.forEach(([left, top, size, dur, delay]) => {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("class", "twinkle-star");
+        svg.style.left = left + "%";
+        svg.style.top = top + "%";
+        svg.style.width = size + "px";
+        svg.style.height = size + "px";
+        svg.style.setProperty("--dur", dur + "s");
+        svg.style.setProperty("--delay", delay + "s");
+        svg.innerHTML = '<path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z" fill="#c9923f"/>';
+        decorLayer.appendChild(svg);
+      });
+
+      // Hiệu ứng tung sao nhỏ khi mở thư
+      function spawnSparkles(x, y) {
+        const colors = ["#d49a3a", "#e8be6c", "#b84a39", "#fff4d4"];
+        for (let i = 0; i < 14; i++) {
+          const el = document.createElement("div");
+          el.className = "spark-burst";
+          const angle = (Math.PI * 2 * i) / 14 + (Math.random() * 0.35 - 0.17);
+          const dist = 65 + Math.random() * 75;
+          el.style.left = x + "px";
+          el.style.top = y + "px";
+          el.style.setProperty("--tx", Math.cos(angle) * dist + "px");
+          el.style.setProperty("--ty", Math.sin(angle) * dist - 25 + "px");
+          const color = colors[i % colors.length];
+          const size = 10 + Math.floor(Math.random() * 10);
+          el.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2L12 1Z" fill="${color}"/></svg>`;
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 1150);
+        }
+      }
+
+      function openLetter() {
+        if (isAnimating) return;
+        isAnimating = true;
+
+        const rect = envelopeWrap.getBoundingClientRect();
+        spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height * 0.45);
+        envelopeWrap.classList.add("is-opening");
+
+        setTimeout(() => {
+          envelopeScreen.classList.add("fade-out");
+        }, 780);
+
+        setTimeout(() => {
+          envelopeScreen.classList.add("hidden");
+          letterScreen.classList.add("visible");
+          window.scrollTo({ top: 0, behavior: "instant" });
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              letterScreen.classList.add("show-anim");
+              isAnimating = false;
+            });
+          });
+        }, 1350);
+      }
+
+      function closeLetter() {
+        if (isAnimating) return;
+        isAnimating = true;
+
+        letterScreen.classList.remove("show-anim");
+        setTimeout(() => {
+          letterScreen.classList.remove("visible");
+          envelopeWrap.classList.remove("is-opening");
+          envelopeScreen.classList.remove("hidden");
+          window.scrollTo({ top: 0, behavior: "instant" });
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              envelopeScreen.classList.remove("fade-out");
+              isAnimating = false;
+            });
+          });
+        }, 500);
+      }
+
+      openBtn.addEventListener("click", openLetter);
+      envelopeTrigger.addEventListener("click", openLetter);
+      envelopeTrigger.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openLetter();
+        }
+      });
+      closeBtn.addEventListener("click", closeLetter);
+    })();
+  </script>
 </body>
 </html>
