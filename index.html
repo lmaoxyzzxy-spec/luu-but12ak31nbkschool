@@ -1297,9 +1297,9 @@
 </head>
 <body>
   <!-- NHẠC NỀN TÙY CHỌN: Tải file nhac.mp3 lên cùng thư mục GitHub để dùng nhạc riêng -->
-  <audio id="bg-audio" preload="none" loop>
-    <source src="nhac.mp3" type="audio/mpeg" />
-  </audio>
+  <audio id="bg-audio" preload="auto" autoplay loop>
+  <source src="nhac.mp3" type="audio/mpeg" />
+</audio>
 
   <!-- CANVAS HOA PHƯỢNG & ĐOM ĐÓM -->
   <canvas id="atmosphere-canvas" aria-hidden="true"></canvas>
@@ -2073,46 +2073,87 @@
         musicStatusIcon.textContent = isMusicPlaying ? "♪" : "❚❚";
       }
 
-      function startMusic() {
-        ensureAudioCtx();
-        if (musicMode === "synth") {
-          startSynthLoop();
-          return;
-        }
-        bgAudio.volume = 0.45;
-        const playPromise = bgAudio.play();
-        if (playPromise !== undefined) {
-          playPromise
-            .then(() => {
-              musicMode = "mp3";
-              isMusicPlaying = true;
-              updateMusicUI();
-            })
-            .catch(() => {
-              startSynthLoop();
-            });
-        } else {
-          startSynthLoop();
-        }
-      }
+   let userManuallyPaused = false;
+   let mp3LoadFailed = false;
 
-      function pauseMusic() {
-        isMusicPlaying = false;
-        if (musicMode === "mp3") {
-          bgAudio.pause();
-        } else {
-          stopSynthLoop();
-        }
-        updateMusicUI();
-      }
+   bgAudio.addEventListener("error", () => {
+     mp3LoadFailed = true;
+   });
 
-      musicToggleBtn.addEventListener("click", () => {
-        if (isMusicPlaying) {
-          pauseMusic();
-        } else {
-          startMusic();
-        }
-      });
+   bgAudio.addEventListener("ended", () => {
+     if (!bgAudio.loop) {
+       isMusicPlaying = false;
+       updateMusicUI();
+     }
+   });
+
+   function removeUnlockListeners() {
+     window.removeEventListener("pointerdown", unlockAudioOnFirstGesture);
+     window.removeEventListener("touchstart", unlockAudioOnFirstGesture);
+     window.removeEventListener("keydown", unlockAudioOnFirstGesture);
+   }
+
+   function startMusic(isAutoAttempt) {
+     if (isAutoAttempt && userManuallyPaused) return;
+     if (musicMode === "synth" || mp3LoadFailed) {
+       if (!isAutoAttempt) {
+         ensureAudioCtx();
+         startSynthLoop();
+       }
+       return;
+     }
+     bgAudio.volume = 0.45;
+     const playPromise = bgAudio.play();
+     if (playPromise !== undefined) {
+       playPromise
+         .then(() => {
+           musicMode = "mp3";
+           isMusicPlaying = true;
+           updateMusicUI();
+           removeUnlockListeners();
+         })
+         .catch((err) => {
+           if (err && err.name === "NotAllowedError") return;
+           if (!isAutoAttempt) {
+             ensureAudioCtx();
+             startSynthLoop();
+           }
+         });
+     }
+   }
+
+   function pauseMusic() {
+     userManuallyPaused = true;
+     isMusicPlaying = false;
+     if (musicMode === "mp3") {
+       bgAudio.pause();
+     } else {
+       stopSynthLoop();
+     }
+     updateMusicUI();
+   }
+
+   function unlockAudioOnFirstGesture(e) {
+     if (e && e.target && e.target.closest && e.target.closest("#music-toggle-btn")) return;
+     if (!isMusicPlaying && !userManuallyPaused) {
+       startMusic(true);
+     }
+   }
+
+   window.addEventListener("load", () => startMusic(true));
+   window.addEventListener("pointerdown", unlockAudioOnFirstGesture, { passive: true });
+   window.addEventListener("touchstart", unlockAudioOnFirstGesture, { passive: true });
+   window.addEventListener("keydown", unlockAudioOnFirstGesture);
+
+   musicToggleBtn.addEventListener("click", () => {
+     if (isMusicPlaying) {
+       pauseMusic();
+     } else {
+       userManuallyPaused = false;
+       startMusic(false);
+     }
+   });
+
 
       /* ===== 5. HIỆU ỨNG CĂN THẲNG & MỞ / ĐÓNG PHONG BÌ 3D ===== */
       function spawnSparkles(x, y) {
