@@ -3394,11 +3394,27 @@
       line-height: 1.28;
     }
 
+    .contact-phone {
+      white-space: nowrap;
+    }
+
     /* Danh bạ hỗ trợ nhiều số điện thoại gọn đẹp */
     .contact-item.has-multi-phone {
       flex-direction: column;
       align-items: stretch;
       gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .contact-item:not(.is-teacher) {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .contact-item:not(.is-teacher) > .contact-actions {
+        justify-content: flex-end;
+      }
     }
 
     .contact-top-bar {
